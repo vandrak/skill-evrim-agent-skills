@@ -42,6 +42,42 @@ python skills/skill-evrim/scripts/lint_skill.py . --deny-file ~/private-terms.tx
 
 `--deny-file` takes one private term per line (names, hosts, projects). Keep it out of the repo. Matched values are never printed. Exit code: `0` clean, `1` findings, `2` read error.
 
+## Tool compatibility
+
+The skill folder follows the Agent Skills format, so one folder works in many agent tools. `kur.py` copies it to the right place (dry run by default, `--yaz` applies, `--baglan` symlinks).
+
+| Tool | User folder | Project folder | Command |
+|---|---|---|---|
+| Claude Code | `~/.claude/skills` | `.claude/skills` | `python kur.py --hedef claude --yaz` |
+| Codex CLI | `~/.agents/skills` | `.agents/skills` | `--hedef codex` |
+| Gemini CLI | `~/.gemini/skills` (or `~/.agents/skills`) | `.gemini/skills` (or `.agents/skills`) | `--hedef gemini` |
+| Cursor | `~/.cursor/skills`, `~/.agents/skills` | `.cursor/skills`, `.agents/skills` | `--hedef cursor` |
+| Copilot CLI | `~/.copilot/skills`, `~/.agents/skills` | `.github/skills`, `.claude/skills`, `.agents/skills` | `--hedef copilot` |
+| OpenCode | not verified | `.opencode/skills` | `--hedef opencode --kapsam proje` |
+| Shared standard | `~/.agents/skills` | `.agents/skills` | `--hedef agents` |
+
+Folders were checked against each tool's official skills documentation (2026-12-09). The lint prints `warn:` lines for portability: tool-specific tool names (`Bash tool`, `mcp__...`), fixed `~/.claude` paths, frontmatter fields outside the Agent Skills spec, missing trigger phrases, one-language triggers, references to `scripts/...` files that do not exist. Warnings keep exit code 0; `--strict` fails on them. Agent instructions: `AGENTS.md`.
+
+## Drift check
+
+```bash
+python skills/skill-evrim/scripts/drift.py ~/.claude/skills/skill-evrim skills/skill-evrim --taban-ref v1.0
+```
+
+Compares an installed copy with its source: `ayni` (same), `guvenli` (no local edits, source is newer), `yardimci` (only helper files differ), `yerel-degisik` (read the diff first). Read-only; exit 0 only for `ayni`. `--fark` prints a unified diff.
+
+## Use with Obsidian
+
+Vault notes can be skill evidence (for example the output of `obsidian-aktar` from the `hata-hafizasi` project):
+
+```bash
+python skills/skill-evrim/scripts/vault_kanit.py kanit --kasa <vault> --tag alan/ffmpeg --min 3
+python skills/skill-evrim/scripts/vault_kanit.py kart --skill <draft> --kasa <vault> --kaynak C001,C002
+python skills/skill-evrim/scripts/lint_skill.py <draft> --notes <vault>
+```
+
+`kanit` selects notes by `tags`/`alan` properties and prints a linked evidence list with candidate groups (secret-looking text is masked). `kart` writes a "Skill Kartı - name" note into the vault (name, triggers, `[[links]]` to source notes; everything under `## Notlar` is yours). `--notes` scans a notes folder for leaks (`.obsidian` and `.trash` are skipped).
+
 ## Limits
 
 - Pattern based. It does not detect malicious instructions or code.

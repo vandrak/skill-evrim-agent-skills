@@ -55,6 +55,24 @@ class LintTest(unittest.TestCase):
         (folder / "SKILL.md").write_bytes('---\nname: demo\ndescription: "ç"\n---\n'.encode("cp1254"))
         self.assertEqual(lint(folder), [])
 
+    def test_jsonl_records_are_scanned(self):
+        folder = self.skill()
+        email = "someone@" + "corp-mail.com"
+        token = "gh" + "p_" + "a" * 36
+        record = '{"id": "C001", "cozum": "contact %s", "not": "%s"}' % (email, token) + "\n"
+        (folder / "errors.jsonl").write_text(record, encoding="utf-8")
+        report = " ".join(lint(folder))
+        self.assertIn("e-mail address", report)
+        self.assertIn("GitHub token", report)
+        self.assertIn("errors.jsonl", report)
+        self.assertNotIn(email, report)
+
+    def test_clean_jsonl_passes(self):
+        folder = self.skill()
+        record = '{"id": "C002", "alan": "ffmpeg", "imza": "a|b", "cozum": "install a build with libass", "isabet": 3}' + "\n"
+        (folder / "errors.jsonl").write_text(record, encoding="utf-8")
+        self.assertEqual(lint(folder), [])
+
     def test_deny_terms(self):
         self.assertTrue(lint(self.skill(body="ships to AcmeInternal"), deny=["acmeinternal"]))
 

@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-TEXT_SUFFIXES = {".md", ".txt", ".py", ".js", ".ts", ".sh", ".ps1", ".json", ".yaml", ".yml", ".toml", ".svg"}
+TEXT_SUFFIXES = {".md", ".txt", ".py", ".js", ".ts", ".sh", ".ps1", ".json", ".jsonl", ".yaml", ".yml", ".toml", ".svg"}
 
 LEAKS = {
     "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY-----",

@@ -35,3 +35,8 @@ End with a verification step that can fail.
 1. `python LINT <draft folder>`. Add `--deny-file <file>` with private names, hosts and project names when the skill will be shared.
 2. Skill from a third party: read every file before running anything. Also run a skill security scanner if one is installed.
 3. Show the draft and its evidence. Do not install it or edit an existing skill without explicit approval.
+
+## 6. When something fails
+
+If an error memory is installed (a solution network or handoff error memory), search it with the error text first. Do not repeat a fix the record marks as failed. Save a lasting fix with its signature (example: `lint_skill|assigned secret`); without a memory, summarize the fix for the user.
+Recurring failure records are evidence: 3 or more records in the same field or tag, or a record reused 3 or more times, make a skill candidate. Run `LINT` on any `.jsonl` record file before it is published.

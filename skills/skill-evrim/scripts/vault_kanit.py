@@ -18,6 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lint_skill import LEAKS, SKIP_DIRS, frontmatter  # noqa: E402
 
+__version__ = "1.0.0"
+
 MASK = "***REDACTED***"
 
 
@@ -165,6 +167,7 @@ def kart(a):
 def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--version", action="version", version=__version__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     k = sub.add_parser("kanit", help="list selected notes as evidence")
     k.add_argument("--kasa", required=True)

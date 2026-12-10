@@ -1,57 +1,44 @@
 <img src="docs/img/logo.svg" width="96" alt="skill-evrim logo">
 
-# skill-evrim: oturumlardan ve notlardan agent skill taslağı çıkaran, paylaşmadan önce denetleyen araç
+# skill-evrim: kanıttan agent skill taslağı çıkarır, yayımlamadan önce denetler ve paketler
 
-[English](README.en.md) | **Türkçe**
+[English](README.en.md) | **Türkçe** · Sürüm 1.0.0 · [Değişiklik günlüğü](CHANGELOG.md)
 
-**skill-evrim**, kullanıcının gerçek düzeltmelerinden, tekrarlayan işlerinden, hata hafızası kayıtlarından, Obsidian benzeri not kasalarından ve teknik belgelerden kısa, kaynaklı bir `SKILL.md` taslağı çıkaran bir agent skill'idir. Yanında Python standart kütüphanesiyle yazılmış üç betik gelir: taslağı sır, kişisel veri ve araç uyumu açısından denetleyen `lint_skill.py`, kurulu kopyanın kaynaktan ayrılıp ayrılmadığına bakan `drift.py` ve not kasasından kanıt listesi çıkaran `vault_kanit.py`. Claude Code, Codex CLI, Gemini CLI, Cursor, Copilot CLI ve OpenCode gibi `SKILL.md` okuyan ajanlarla kullanılır.
+**skill-evrim**, gerçek düzeltmelerden, tekrarlayan işlerden, hata hafızası kayıtlarından, Obsidian benzeri not kasalarından ve teknik belgelerden kısa, kaynaklı bir `SKILL.md` taslağı çıkaran bir agent skill'idir. Yanında Python standart kütüphanesiyle yazılmış dört betik gelir: taslağı [Agent Skills belirtimine](https://agentskills.io/specification), sır ve kişisel veri kalıplarına, araç uyumuna ve dosya başvurularına göre denetleyen `lint_skill.py`; skill'i sürümlü bir zip'e paketleyen `paketle.py`; kurulu kopyanın kaynaktan ayrılıp ayrılmadığına bakan `drift.py`; not kasasından kanıt listesi çıkaran `vault_kanit.py`.
 
-![Kanıt → SKILL.md taslağı → Denetim + onay](docs/img/overview.svg)
+Claude Code, Codex CLI, Gemini CLI, Cursor, Copilot CLI, OpenCode ve `.agents/skills` dizinini okuyan diğer ajanlarla kullanılır.
+
+![Kanıt, SKILL.md taslağı, denetim ve paket](docs/img/overview.svg)
+
+![lint_skill.py örnek çıktısı](docs/img/demo.svg)
 
 ## İçindekiler
 
 - [Skill taslağı nasıl çıkarılır?](#skill-taslağı-nasıl-çıkarılır)
-- [Hangi ajan araçlarında çalışır?](#hangi-ajan-araçlarında-çalışır)
 - [Nasıl kurulur?](#nasıl-kurulur)
-- [Kısa kullanım örneği](#kısa-kullanım-örneği)
-- [Skill paylaşmadan önce nasıl denetlenir?](#skill-paylaşmadan-önce-nasıl-denetlenir)
-- [Kurulu skill kaynaktan ayrıldı mı?](#kurulu-skill-kaynaktan-ayrıldı-mı)
-- [Obsidian notlarından kanıt toplama](#obsidian-notlarından-kanıt-toplama)
+- [Hızlı başlangıç](#hızlı-başlangıç)
+- [Komut başvurusu](#komut-başvurusu)
+- [Hangi ajan araçlarında çalışır?](#hangi-ajan-araçlarında-çalışır)
 - [Sınırlar](#sınırlar)
 - [Sık sorulan sorular](#sık-sorulan-sorular)
 - [Test](#test)
+- [Geliştiren](#geliştiren)
 - [Lisans](#lisans)
 
 ## Skill taslağı nasıl çıkarılır?
 
-Skill, `skills/skill-evrim/SKILL.md` içindeki altı adımı izler:
+Skill, `skills/skill-evrim/SKILL.md` içindeki adımları izler:
 
-1. **Kanıt topla.** Yalnız olanlar sayılır: kullanıcının yaptığı bir düzeltme, iki ya da daha çok tekrarlanan bir iş dizisi, alınmış bir karar, kaynak belgedeki bir kural ya da kullanıcının yazdığı notlar. Her kural için kaynak tek satırla not edilir; kaynağı olmayan kural yazılmaz.
-2. **Küçült.** Belgeden yalnız karar ağacı, eşik değerleri ve doğrulama komutu alınır. Cümle başına tek yönerge yazılır.
+1. **Kanıt topla.** Yalnız olanlar sayılır: kullanıcının yaptığı bir düzeltme, iki ya da daha çok tekrarlanan bir iş dizisi, alınmış bir karar, kaynak belgedeki bir kural, kullanıcının yazdığı notlar. Her kural için kaynak tek satırla not edilir. Kaynağı olmayan kural yazılmaz.
+2. **Küçült.** Belgeden karar ağacı, eşik değerleri ve doğrulama komutu alınır. Her cümle tek yönerge taşır.
 3. **Biçimi seç.** Hep aynı mekanik adımlar için betik, yargı gereken iş için yönerge, tek bir bilgi için not.
-4. **Taslağı yaz.** `name` klasör adına eşittir; tırnaklı `description` skill'in ne yaptığını ve hangi cümlelerle tetiklendiğini söyler. Metin araca özgü araç adı ya da sabit ev dizini içermez.
-5. **Denetle.** `lint_skill.py` çalışır; üçüncü taraf skill'in her dosyası çalıştırmadan önce okunur. Taslak ve kanıtı kullanıcıya gösterilir.
-6. **Onay al.** Skill, kullanıcının açık onayı olmadan taslağı kurmaz ve mevcut bir skill'i değiştirmez.
-
-## Hangi ajan araçlarında çalışır?
-
-Skill klasörü Agent Skills biçimindedir; `SKILL.md` okuyabilen ve kabukta komut çalıştırabilen ajan aynı klasörü kullanır. `kur.py` klasörü her aracın skill dizinine kopyalar. Dizinler her aracın resmî skill belgesinden 2026-12-09'da doğrulandı.
-
-| Araç | Kullanıcı klasörü | Proje klasörü | Komut |
-|---|---|---|---|
-| Claude Code | `~/.claude/skills` | `.claude/skills` | `python kur.py --hedef claude --yaz` |
-| Codex CLI | `~/.agents/skills` | `.agents/skills` | `python kur.py --hedef codex --yaz` |
-| Gemini CLI | `~/.gemini/skills` (ya da `~/.agents/skills`) | `.gemini/skills` (ya da `.agents/skills`) | `python kur.py --hedef gemini --yaz` |
-| Cursor | `~/.cursor/skills`, `~/.agents/skills` | `.cursor/skills`, `.agents/skills` | `python kur.py --hedef cursor --yaz` |
-| Copilot CLI | `~/.copilot/skills`, `~/.agents/skills` | `.github/skills`, `.claude/skills`, `.agents/skills` | `python kur.py --hedef copilot --yaz` |
-| OpenCode | doğrulanamadı | `.opencode/skills` | `python kur.py --hedef opencode --kapsam proje --yaz` |
-| Ortak standart | `~/.agents/skills` | `.agents/skills` | `python kur.py --hedef agents --yaz` |
-
-Başka bir araç `AGENTS.md` dosyasını okuyorsa, repodaki `AGENTS.md` aynı iş akışını araçtan bağımsız anlatır.
+4. **Taslağı yaz.** `name` klasör adına eşittir. Tırnaklı `description` skill'in ne yaptığını ve hangi cümlelerle tetiklendiğini söyler. Metinde araca özgü araç adı ya da sabit ev dizini bulunmaz.
+5. **Denetle.** `lint_skill.py` taslağı tarar, açıklamanın tetik puanını verir. Üçüncü taraf bir skill'in her dosyası çalıştırmadan önce okunur. Taslak ve kanıtı kullanıcıya gösterilir.
+6. **Onay al, paketle.** Skill, açık onay olmadan taslağı kurmaz ve var olan bir skill'i değiştirmez. Paylaşılacak skill `paketle.py` ile sürümlü zip'e çevrilir.
 
 ## Nasıl kurulur?
 
-Gereken: Python 3.8 ya da üstü. Başka paket gerekmez.
+Gereken: Python 3.9 ya da üstü. Başka paket gerekmez.
 
 ```bash
 git clone https://github.com/vandrak/skill-evrim-agent-skills
@@ -60,60 +47,79 @@ python kur.py --hedef claude          # kuru çalışma: planı yazar, dosya kop
 python kur.py --hedef claude --yaz    # kopyalar
 ```
 
-`--hedef` yerine `codex`, `gemini`, `cursor`, `copilot`, `opencode` ya da `agents` yazabilirsiniz. Projeye kurmak için `--kapsam proje --proje-dizin <dizin>`, kopya yerine sembolik bağlantı için `--baglan` ekleyin. Hedefte farklı bir kopya varsa `kur.py` üzerine yazmaz; `--uzerine` verirseniz eskisini `skill-evrim.bak-<zaman>` adıyla yanına taşır.
+`--hedef` için `claude`, `codex`, `gemini`, `cursor`, `copilot`, `opencode` ya da `agents` yazılır. Projeye kurmak için `--kapsam proje --proje-dizin <dizin>`, kopya yerine sembolik bağlantı için `--baglan` eklenir. Hedefte farklı bir kopya varsa `kur.py` üzerine yazmaz. `--uzerine` verilirse eskisi `skill-evrim.bak-<zaman>` adıyla yanına taşınır.
 
-`kur.py` kullanmadan elle de kurabilirsiniz; `skills/skill-evrim` klasörünü aracınızın skill dizinine kopyalamak yeter:
+`kur.py` olmadan da kurulur; `skills/skill-evrim` klasörünü aracın skill dizinine kopyalamak yeter:
 
 ```bash
 cp -r skills/skill-evrim ~/.claude/skills/
 ```
-
-Windows PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 Copy-Item -Recurse skills\skill-evrim "$HOME\.claude\skills\"
 ```
 
-Not: GitHub deposunun adı `skill-evrim-agent-skills`, skill'in adı ve klasörü ise `skill-evrim` olarak kalır.
+Deponun adı `skill-evrim-agent-skills`, skill'in adı ve klasörü `skill-evrim`dir.
 
-## Kısa kullanım örneği
+## Hızlı başlangıç
 
-Skill kurulduktan sonra ajana şunlardan birini söyleyin:
+Skill kurulunca ajana şunlardan birini söyleyin:
 
 - "Bu oturumdan skill çıkar."
 - "Bu belgeyi skill'e çevir."
 - "Notlarımdan skill çıkar."
-- "Skill'imi yayınlamadan denetle."
+- "Skill'imi yayımlamadan denetle."
+- "Skill'imi paketle."
 
-Ajan kanıtı listeler, taslağı yazar, `lint_skill.py` çalıştırır ve sonucu onayınıza sunar. Denetimi kendiniz de çalıştırabilirsiniz:
+Betikleri elle de çalıştırabilirsiniz:
 
 ```bash
-python skills/skill-evrim/scripts/lint_skill.py taslak-klasoru
+python skills/skill-evrim/scripts/lint_skill.py taslak-klasoru --score
+python skills/skill-evrim/scripts/paketle.py taslak-klasoru --cikti dist
 ```
 
 Çıkış kodu: `0` temiz, `1` bulgu var, `2` okuma hatası.
 
-## Skill paylaşmadan önce nasıl denetlenir?
+## Komut başvurusu
 
-`lint_skill.py` bir `SKILL.md` dosyasını ya da klasörü tarar. Hata sayılan (çıkış kodu 1) bulgular:
-
-- bozuk frontmatter: eksik `---` bloğu, küçük harf-tire kuralına uymayan ya da klasör adından farklı `name`, boş ya da 1024 karakteri aşan `description`, tırnaksız `: ` içeren `description`, açı parantezi;
-- 500 satırı aşan `SKILL.md`;
-- sır kalıpları: özel anahtar, AWS anahtarı, GitHub belirteci, API anahtarı, JWT, atanmış parola/belirteç değeri;
-- kişisel klasör yolları, özel ağ IP adresleri ve e-posta adresleri;
-- `--deny-file` ile verdiğiniz özel terimler (ad, sunucu, proje adı). Dosya satır başına bir terim alır; repoya koymayın. Bulunan değer ekrana yazılmaz.
-
-Uyarılar `warn:` ile başlar ve çıkış kodunu bozmaz; `--strict` ile bozar. Uyarılar çok-araç uyumuna bakar: araca özgü araç adı (`Bash tool`, `mcp__…`), sabit `~/.claude` yolu, Agent Skills dışındaki frontmatter alanı, tetik ifadesi eksikliği, tek dilli tetik ve var olmayan `scripts/…` başvurusu.
+### lint_skill.py
 
 ```bash
-python skills/skill-evrim/scripts/lint_skill.py . --deny-file ~/ozel-terimler.txt
-python skills/skill-evrim/scripts/lint_skill.py taslak --notes not-klasoru   # kaynak notlarda da sızıntı ara
+python skills/skill-evrim/scripts/lint_skill.py <SKILL.md ya da klasör> [seçenekler]
 ```
 
-## Kurulu skill kaynaktan ayrıldı mı?
+| Seçenek | İş |
+|---|---|
+| `--score` | Her `description` için tetik puanını (0-100) ve eksikleri yazar. |
+| `--min-score N` | Puanı N'in altında kalan açıklamayı hata sayar. |
+| `--strict` | Uyarılar da çıkış kodunu bozar. |
+| `--format text\|json\|sarif` | Çıktı biçimi. SARIF 2.1.0, GitHub kod taraması gibi görüntüleyicilere uygundur. |
+| `--deny-file <dosya>` | Satır başına bir özel terim (ad, sunucu, proje adı). Dosyayı depoya koymayın. Bulunan değer yazdırılmaz. |
+| `--notes <klasör>` | Kaynak notları da sızıntı için tarar (birden çok kez verilebilir). |
 
-`drift.py` kurulu kopyayı kaynak klasörle karşılaştırır ve dört sınıftan birini basar:
+Klasör içinde birden çok skill varsa hepsi tek çalıştırmada taranır.
+
+**Hata sayılan bulgular** (çıkış kodu 1): eksik frontmatter; küçük harf, rakam ve tek tire dışında karakter taşıyan, tireyle başlayan ya da biten, 64 karakteri aşan ya da klasör adından farklı `name`; boş ya da 1024 karakteri aşan `description`; tırnaksız `: ` içeren `description`; açı parantezi; 500 karakteri aşan `compatibility`; harita olmayan `metadata`; 500 satırı aşan SKILL.md; sır kalıpları (özel anahtar, AWS anahtarı, GitHub belirteci, API anahtarı, JWT, atanmış parola); kişisel klasör yolu, özel ağ IP'si, e-posta adresi; `--deny-file` terimleri.
+
+**Uyarılar** (`warn:`, `--strict` ile hata): tetik ifadesi eksikliği ve tek dilli tetik; araca özgü araç adı ya da sabit `~/.claude` gibi yol; belirtim dışı frontmatter alanı; var olmayan dosya başvurusu (Markdown bağlantısı ya da `scripts/…`, `references/…`); skill klasörünün dışına çıkan başvuru; `references/` içinde bir dosyadan başka bir dosyaya zincirleme başvuru; yaklaşık 5000 token'ı aşan gövde; anlamsal sürüm olmayan `metadata.version`; liste olarak yazılmış `allowed-tools`.
+
+Her bulgunun kararlı bir kural kimliği vardır (`name-format`, `ref-missing`, `leak-github-token` gibi). JSON ve SARIF çıktısında kimlik, dosya ve satır yer alır.
+
+**Tetik puanı**, `description` metnini bir eşleştirme metni olarak değerlendirir: uzunluk, "Triggers:" ya da "Use when" bölümü, en az üç somut tetik ifadesi, tetiklerden önce ne yaptığının söylenmesi, iki dilde tetik, belirsiz sözcüklerin ve birinci tekil kişinin olmaması. Puan bir kural değil bir ipucudur; ölçüt kodda açıktır.
+
+### paketle.py
+
+```bash
+python skills/skill-evrim/scripts/paketle.py <skill klasörü> [--cikti dist] [--strict] [--deny-file dosya]
+python skills/skill-evrim/scripts/paketle.py --dogrula dist/skill-evrim-1.0.0.zip
+```
+
+`SKILL.md` içinde `metadata:` altında `version: "1.2.3"` bulunmalıdır. Denetim temiz değilse ya da sürüm anlamsal sürüm değilse paketleme durur. Çıktı `<ad>-<sürüm>.zip` dosyasıdır; üst düzeyde yalnız skill klasörü bulunur. Dosyalar sıralı ve sabit zaman damgalıdır, aynı girdi aynı baytları ve aynı SHA-256'yı verir. `__pycache__`, `.git`, `.pyc` ve sembolik bağlantılar pakete girmez. `--dogrula` mevcut bir arşivde yerleşimi, `SKILL.md`'yi, `name`-klasör eşleşmesini ve güvensiz üye adlarını (`..`, mutlak yol) kontrol eder.
+
+### drift.py
+
+Kurulu kopyayı kaynak klasörle karşılaştırır ve dört sınıftan birini basar:
 
 | Sınıf | Anlamı |
 |---|---|
@@ -123,14 +129,12 @@ python skills/skill-evrim/scripts/lint_skill.py taslak --notes not-klasoru   # k
 | `yerel-degisik` | Kurulu kopyada yerel değişiklik var: önce farka bakın. |
 
 ```bash
-python skills/skill-evrim/scripts/drift.py ~/.claude/skills/skill-evrim skills/skill-evrim --taban-ref v1.0
+python skills/skill-evrim/scripts/drift.py ~/.claude/skills/skill-evrim skills/skill-evrim --taban-ref v1.0.0
 ```
 
-`drift.py` yalnız okur. Çıkış kodu yalnız `ayni` için 0'dır. `--fark` birleşik diff basar, `--json` makine okunur çıktı verir.
+`drift.py` yalnız okur. Çıkış kodu yalnız `ayni` için 0'dır. `--fark` birleşik diff, `--json` makine okunur çıktı verir.
 
-## Obsidian notlarından kanıt toplama
-
-Markdown notlardan oluşan bir kasa (YAML özellikli) skill kanıtı olabilir. `vault_kanit.py` iki komut sunar:
+### vault_kanit.py
 
 ```bash
 python skills/skill-evrim/scripts/vault_kanit.py kanit --kasa <kasa> --tag alan/ffmpeg --min 3
@@ -139,36 +143,56 @@ python skills/skill-evrim/scripts/vault_kanit.py kart --skill <taslak> --kasa <k
 
 `kanit`, notları `tags` ya da `alan` özelliğine göre seçer; bağlantılı kanıt listesi ve aday grupları basar. Bir grupta üç ya da daha çok not varsa ya da bir not üç kez kullanıldıysa aday işaretlenir. Sır görünümlü metin maskelenir. `kart`, kasaya "Skill Kartı - ad" adlı bir not yazar: skill adı, tetikler ve kaynak notlara bağlantılar. Notun `## Notlar` bölümü size aittir.
 
+### kur.py
+
+`--hedef`, `--kapsam kullanici|proje`, `--proje-dizin`, `--baglan`, `--uzerine`, `--yaz`. `--yaz` olmadan hiçbir şey kopyalanmaz.
+
+## Hangi ajan araçlarında çalışır?
+
+Skill klasörü Agent Skills biçimindedir. `SKILL.md` okuyabilen ve kabukta komut çalıştırabilen ajan aynı klasörü kullanır. Dizinler her aracın resmî skill belgesinden doğrulandı (OpenCode dahil, 2026-12-10). Kurulum betiği Windows'ta denendi; diğer sistemlerde yol hesabı belgelere göre yapılır, denenmedi.
+
+| Araç | Kullanıcı klasörü | Proje klasörü | Komut |
+|---|---|---|---|
+| Claude Code | `~/.claude/skills` | `.claude/skills` | `python kur.py --hedef claude --yaz` |
+| Codex CLI | `~/.agents/skills` | `.agents/skills` | `python kur.py --hedef codex --yaz` |
+| Gemini CLI | `~/.gemini/skills` (ya da `~/.agents/skills`) | `.gemini/skills` (ya da `.agents/skills`) | `python kur.py --hedef gemini --yaz` |
+| Cursor | `~/.cursor/skills`, `~/.agents/skills` | `.cursor/skills`, `.agents/skills` | `python kur.py --hedef cursor --yaz` |
+| Copilot CLI | `~/.copilot/skills`, `~/.agents/skills` | `.github/skills`, `.claude/skills`, `.agents/skills` | `python kur.py --hedef copilot --yaz` |
+| OpenCode | `~/.config/opencode/skills` (ayrıca `~/.claude/skills`, `~/.agents/skills`) | `.opencode/skills` (ayrıca `.claude/skills`, `.agents/skills`) | `python kur.py --hedef opencode --yaz` |
+| Ortak standart | `~/.agents/skills` | `.agents/skills` | `python kur.py --hedef agents --yaz` |
+
+Aracınız `AGENTS.md` okuyorsa depodaki `AGENTS.md` aynı iş akışını araçtan bağımsız anlatır.
+
 ## Sınırlar
 
-- Denetim kalıp tabanlıdır. Kötü niyetli bir talimatı ya da kodu tespit etmez.
-- Tam bir YAML ayrıştırıcısı değildir; frontmatter satır satır okunur.
-- `ok` çıktısı güvenli demek değildir. Üçüncü taraf bir skill'i kurmadan önce dosyalarını okuyun.
+- Denetim kalıp tabanlıdır. Kötü niyetli bir talimatı ya da kodu tespit etmez; `ok` çıktısı güvenli demek değildir. Üçüncü taraf bir skill'i kurmadan önce dosyalarını okuyun.
+- Tam bir YAML ayrıştırıcısı yoktur. Frontmatter'da düz alanlar, `>`/`|` blokları ve tek düzeyli `metadata` haritası okunur; daha iç içe yapılar yok sayılır.
 - Sır ve kişisel veri kalıpları yaygın biçimleri yakalar; her gizli bilgiyi bulacağı garanti edilmez.
-- OpenCode için kullanıcı klasörü resmî belgeden doğrulanamadığı için yalnız proje kapsamı desteklenir.
-- Windows üzerinde Python 3.14 ile denendi. macOS ve Linux'ta denenmedi.
+- Token sayımı karakter sayısının dörde bölünmesine dayanan kaba bir tahmindir.
+- Tetik puanı ajanın gerçekte hangi skill'i seçeceğini ölçmez; yalnız açıklamanın eşleşmeye elverişli olup olmadığını gösterir.
+- Windows üzerinde Python 3.14 ile denendi. macOS, Linux ve Python 3.9–3.13'te denenmedi.
 
 ## Sık sorulan sorular
 
 ### skill-evrim kendiliğinden skill kurar mı?
 
-Hayır. Skill taslağı yazar ve kanıtıyla birlikte gösterir; kurmak ya da var olan bir skill'i değiştirmek için açık onay bekler. `kur.py` da varsayılan olarak kuru çalışır, `--yaz` vermeden hiçbir dosya kopyalamaz.
+Hayır. Taslağı yazar ve kanıtıyla birlikte gösterir; kurmak ya da var olan bir skill'i değiştirmek için açık onay bekler. `kur.py` varsayılan olarak kuru çalışır.
 
-### Skill'in kaynağı yoksa kural yazılır mı?
+### Kaynağı olmayan kural yazılır mı?
 
-Hayır. Her kural için kaynak tek satırla not edilir. Kaynağı olmayan kural taslağa girmez.
+Hayır. Her kural için kaynak tek satırla not edilir.
 
-### Skill'imi GitHub'da paylaşmadan önce neyi denetlemeliyim?
+### Skill'imi paylaşmadan önce neyi denetlemeliyim?
 
-`lint_skill.py` ile frontmatter'ı, sır kalıplarını, kişisel klasör yollarını, özel IP'leri ve e-posta adreslerini tarayın. Kendi ad, sunucu ve proje adlarınızı bir `--deny-file` dosyasına yazıp onları da arayın. Sonra dosyaları kendiniz okuyun; araç kalıp tabanlıdır.
+`lint_skill.py --score --strict` çalıştırın, kendi ad, sunucu ve proje adlarınızı `--deny-file` ile arayın, sonra dosyaları kendiniz okuyun. Paylaşacağınız sürümü `paketle.py` ile paketleyip `--dogrula` ile kontrol edin.
 
-### Hangi yapay zekâ ajanlarıyla kullanabilirim?
+### CI'da kullanabilir miyim?
 
-`SKILL.md` okuyan ve kabukta komut çalıştırabilen her ajanla. `kur.py` Claude Code, Codex CLI, Gemini CLI, Cursor, Copilot CLI, OpenCode ve ortak `.agents/skills` dizini için kurulum yolunu bilir.
+Evet. `--format sarif` çıktısını kod tarama arayüzüne yükleyebilir ya da `--format json` ile kendi betiğinizde işleyebilirsiniz. Çıkış kodları sabittir.
 
-### Ek bir Python paketi gerekir mi?
+### Ek paket gerekir mi?
 
-Hayır. Betikler yalnız Python standart kütüphanesini kullanır; Python 3.8 ya da üstü yeter.
+Hayır. Betikler yalnız Python standart kütüphanesini kullanır.
 
 ## Test
 
@@ -176,8 +200,12 @@ Hayır. Betikler yalnız Python standart kütüphanesini kullanır; Python 3.8 y
 python -X utf8 -m unittest discover -s tests
 ```
 
-Python 3.14'te 25 test geçti. `python` yoksa `python3` kullanın.
+45 test, Python 3.14'te geçiyor. `python` yoksa `python3` kullanın.
+
+## Geliştiren
+
+[Süleyman Arif Gürü](https://www.sektorpostasi.com/yazarlar/suleyman-arif-guru/), dijital pazarlama ve SEO uzmanı. Türkçe SEO, yapay zekâ araması ve ölçümleme üzerine yazılarını [Sektör Postası](https://www.sektorpostasi.com/)'nda yayımlıyor; diğer araçları için [github.com/vandrak](https://github.com/vandrak).
 
 ## Lisans
 
-[MIT](LICENSE)
+[MIT Lisansı](LICENSE)

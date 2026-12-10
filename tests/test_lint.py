@@ -18,7 +18,7 @@ class LintTest(unittest.TestCase):
         return folder
 
     def test_clean_skill(self):
-        self.assertEqual(lint(self.skill(body="Use ~/notes and C:/Users/<you>/x.")), [])
+        self.assertEqual(lint(self.skill(body="Use ~/notes and C:/" + "Users/<you>/x.")), [])
 
     def test_unquoted_colon(self):
         self.assertIn("breaks YAML", " ".join(lint(self.skill(description="Flow: does things"))))
@@ -27,7 +27,7 @@ class LintTest(unittest.TestCase):
         self.assertTrue(lint(self.skill(name="other")))
 
     def test_leaks_are_reported_without_values(self):
-        home = "C:/Users/" + "somebody/notes"
+        home = "C:/" + "Users/" + "somebody/notes"
         address = "192.168." + "1.20"
         report = " ".join(lint(self.skill(body=f"{home}\n{address}")))
         self.assertIn("personal path", report)

@@ -6,13 +6,13 @@
 
 Dry run by default (prints the plan); --yaz copies. Default skill: skills/skill-evrim next to this file.
 `agents` is the shared `.agents/skills` standard that Codex, Gemini CLI, Cursor and Copilot CLI also read.
-Folders were checked against each tool's official skills documentation (2026-12-09):
+Folders were checked against each tool's official skills documentation (2026-12-09; opencode 2026-12-10):
   claude   ~/.claude/skills            | <project>/.claude/skills
   codex    ~/.agents/skills            | <project>/.agents/skills
   gemini   ~/.gemini/skills            | <project>/.gemini/skills   (both also read the .agents/skills alias)
   cursor   ~/.cursor/skills            | <project>/.cursor/skills   (.agents/skills also read)
   copilot  ~/.copilot/skills           | <project>/.github/skills   (.claude/skills, .agents/skills also read)
-  opencode (user folder not verified)  | <project>/.opencode/skills
+  opencode ~/.config/opencode/skills   | <project>/.opencode/skills   (.claude/skills, .agents/skills also read)
 An existing different copy is never overwritten unless --uzerine (the old one is moved to <name>.bak-<time>).
 """
 import argparse
@@ -22,6 +22,7 @@ import shutil
 import sys
 from pathlib import Path
 
+__version__ = "1.0.0"
 KOK = Path(__file__).resolve().parent
 YOLLAR = {  # arac: (kullanici, proje)
     "claude": (".claude/skills", ".claude/skills"),
@@ -29,7 +30,7 @@ YOLLAR = {  # arac: (kullanici, proje)
     "gemini": (".gemini/skills", ".gemini/skills"),
     "cursor": (".cursor/skills", ".cursor/skills"),
     "copilot": (".copilot/skills", ".github/skills"),
-    "opencode": (None, ".opencode/skills"),
+    "opencode": (".config/opencode/skills", ".opencode/skills"),
     "agents": (".agents/skills", ".agents/skills"),
 }
 
@@ -85,6 +86,7 @@ def main(argv=None):
     ap.add_argument("--baglan", action="store_true")
     ap.add_argument("--uzerine", action="store_true")
     ap.add_argument("--yaz", action="store_true")
+    ap.add_argument("--version", action="version", version=__version__)
     a = ap.parse_args(argv)
     kaynak = Path(a.skill).resolve()
     if not (kaynak / "SKILL.md").is_file():

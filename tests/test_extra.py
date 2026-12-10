@@ -200,8 +200,9 @@ class KurTest(Base):
         self.assertTrue(any(p.name.startswith("skill-evrim.bak-") for p in (home / ".agents/skills").iterdir()))
         run(ROOT / "kur.py", "--hedef", "copilot", "--kapsam", "proje", "--proje-dizin", proje, "--yaz", env=self.env(home))
         self.assertTrue((proje / ".github/skills/skill-evrim/SKILL.md").is_file())
-        rc, out = run(ROOT / "kur.py", "--hedef", "opencode", env=self.env(home))
-        self.assertNotEqual(rc, 0)
+        rc, out = run(ROOT / "kur.py", "--hedef", "opencode", "--yaz", env=self.env(home))
+        self.assertEqual(rc, 0, out)
+        self.assertTrue((home / ".config/opencode/skills/skill-evrim/SKILL.md").is_file())
 
 
 if __name__ == "__main__":

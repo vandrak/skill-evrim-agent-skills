@@ -1,6 +1,10 @@
 ---
 name: skill-evrim
-description: "Turns real session corrections, repeated workflows, error-memory records, notes from a notes vault or technical documents into a small, evidence-based skill draft, then lints it for secrets, personal data and portability across agent tools, and checks an installed copy for drift. Triggers: make this a skill, learn from this session, turn this document into a skill, turn these notes into a skill, check my skill before publishing, has my installed skill drifted, bunu skill yap, tekrarlayan işten skill çıkar, notlardan skill çıkar, skill'i yayınlamadan denetle."
+description: "Turns real session corrections, repeated workflows, error-memory records, notes from a notes vault or technical documents into a small, evidence-based skill draft, then checks it against the Agent Skills specification, for secrets, personal data and portability, scores its trigger text, packs it as a versioned zip and checks an installed copy for drift. Triggers: make this a skill, learn from this session, turn this document into a skill, turn these notes into a skill, check my skill before publishing, package my skill, has my installed skill drifted, bunu skill yap, tekrarlayan işten skill çıkar, notlardan skill çıkar, skill'i yayınlamadan denetle, skill'i paketle."
+license: MIT
+compatibility: Helper scripts need Python 3.9 or newer and nothing else.
+metadata:
+  version: "1.0.0"
 ---
 
 # Skill evolution
@@ -8,7 +12,7 @@ description: "Turns real session corrections, repeated workflows, error-memory r
 Answer in the user's language. Works the same in any agent that reads `SKILL.md` and can run a shell command.
 
 Scripts live in this skill's `scripts/` folder (Python standard library only):
-`LINT` = `scripts/lint_skill.py`, `DRIFT` = `scripts/drift.py`, `VAULT` = `scripts/vault_kanit.py`.
+`LINT` = `scripts/lint_skill.py`, `DRIFT` = `scripts/drift.py`, `VAULT` = `scripts/vault_kanit.py`, `PACK` = `scripts/paketle.py`.
 
 ## 1. Collect evidence
 
@@ -39,9 +43,11 @@ Optional card for a notes vault: `python VAULT kart --skill <draft folder> --kas
 
 ## 5. Gate
 
-1. `python LINT <draft folder>`. Add `--deny-file <file>` with private names, hosts and project names when the skill will be shared. Add `--notes <vault folder>` to scan the source notes for leaks too. `warn:` lines are portability and trigger advice; `--strict` turns them into failures.
+1. `python LINT <draft folder> --score`. Add `--deny-file <file>` with private names, hosts and project names when the skill will be shared. Add `--notes <vault folder>` to scan the source notes for leaks too. Problems fail the run. `warn:` lines are portability, trigger and file-reference advice; `--strict` turns them into failures. `--score` rates the description as a trigger text (0-100) and says what is missing; aim for 70 or more. `--format sarif` or `--format json` gives CI output.
 2. Skill from a third party: read every file before running anything. Also run a skill security scanner if one is installed.
 3. Show the draft and its evidence. Do not install it or edit an existing skill without explicit approval.
+
+Package for sharing: set `metadata.version` in the frontmatter, then `python PACK <draft folder> --cikti <out folder>`. It refuses to pack until the lint is clean and the version is a semantic version. It writes `<name>-<version>.zip` and prints the SHA-256. `python PACK --dogrula <zip>` re-checks an archive.
 
 ## 6. After install or before publishing: drift
 

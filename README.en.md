@@ -1,41 +1,155 @@
 <img src="docs/img/logo.svg" width="96" alt="skill-evrim logo">
 
-# skill-evrim: draft agent skills from sessions and notes, and lint them before you share
+# skill-evrim: draft agent skills from evidence, lint them before you share, and package them
 
-**English** | [Türkçe](README.md)
+**English** | [Türkçe](README.md) · Version 1.0.0 · [Changelog](CHANGELOG.md)
 
-**skill-evrim** is an agent skill that turns real user corrections, repeated workflows, error-memory records, notes from a Markdown notes vault (Obsidian-style) and technical documents into a short, evidence-backed `SKILL.md` draft. It ships with three Python standard-library scripts: `lint_skill.py` checks a draft for secrets, personal data and cross-tool portability, `drift.py` tells you whether an installed copy has diverged from its source, and `vault_kanit.py` builds an evidence list from a notes vault. It works with agents that read `SKILL.md`, such as Claude Code, Codex CLI, Gemini CLI, Cursor, Copilot CLI and OpenCode.
+**skill-evrim** is an agent skill that turns real user corrections, repeated workflows, error-memory records, notes from a Markdown vault (Obsidian-style) and technical documents into a short, evidence-backed `SKILL.md` draft. It ships with four Python standard-library scripts: `lint_skill.py` checks a draft against the [Agent Skills specification](https://agentskills.io/specification), for secrets and personal data, tool portability and broken file references; `paketle.py` packs a skill into a versioned zip; `drift.py` tells you whether an installed copy has diverged from its source; `vault_kanit.py` builds an evidence list from a notes vault.
 
-![Evidence → SKILL.md draft → Lint + approval](docs/img/overview.en.svg)
+It works with Claude Code, Codex CLI, Gemini CLI, Cursor, Copilot CLI, OpenCode and any other agent that reads the `.agents/skills` folder.
+
+![Evidence, SKILL.md draft, lint and package](docs/img/overview.en.svg)
+
+![Sample lint_skill.py output](docs/img/demo.svg)
 
 ## Contents
 
-- [How does skill-evrim turn a session into a skill?](#how-does-skill-evrim-turn-a-session-into-a-skill)
-- [Which coding agents does it support?](#which-coding-agents-does-it-support)
-- [How do I install it?](#how-do-i-install-it)
-- [Quick usage example](#quick-usage-example)
-- [How do I lint a skill before sharing it?](#how-do-i-lint-a-skill-before-sharing-it)
-- [How do I check whether an installed skill has drifted?](#how-do-i-check-whether-an-installed-skill-has-drifted)
-- [Collecting evidence from an Obsidian vault](#collecting-evidence-from-an-obsidian-vault)
+- [How does a session become a skill?](#how-does-a-session-become-a-skill)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [Command reference](#command-reference)
+- [Which agents does it support?](#which-agents-does-it-support)
 - [Limitations](#limitations)
 - [FAQ](#faq)
 - [Tests](#tests)
+- [Author](#author)
 - [License](#license)
 
-## How does skill-evrim turn a session into a skill?
+## How does a session become a skill?
 
-The skill follows six steps in `skills/skill-evrim/SKILL.md`:
+The skill follows the steps in `skills/skill-evrim/SKILL.md`:
 
-1. **Collect evidence.** Only things that happened count: a correction the user made, a sequence repeated twice or more, a decision that was taken, a rule stated in a source document, or notes the user wrote. Every rule gets a one-line source; a rule without a source is not written.
-2. **Reduce.** From a document it keeps only the decision tree, the thresholds and the verification command. One instruction per sentence.
-3. **Choose the form.** A script for the same mechanical steps every time, an instruction when judgment is needed, a note for a single fact.
-4. **Write the draft.** `name` equals the folder name; a quoted `description` says what the skill does and which phrases trigger it. The text avoids one tool's tool names and fixed home paths.
-5. **Gate.** `lint_skill.py` runs; a third-party skill has every file read before anything is run. The draft and its evidence are shown to the user.
-6. **Ask for approval.** The skill does not install the draft or edit an existing skill without the user's explicit approval.
+1. **Collect evidence.** Only what happened counts: a correction the user made, a sequence repeated twice or more, a decision, a rule in the source document, notes the user wrote. Each rule gets a one-line source. A rule without a source is not written.
+2. **Reduce.** From a document keep the decision tree, the thresholds and the verification command. One instruction per sentence.
+3. **Choose the form.** A script for identical mechanical steps, an instruction for judgment, a note for a single fact.
+4. **Write the draft.** `name` equals the folder name. The quoted `description` says what the skill does and which phrases trigger it. The body has no tool-specific tool names or fixed home paths.
+5. **Gate.** `lint_skill.py` scans the draft and scores the description as a trigger text. Every file of a third-party skill is read before anything runs. The draft and its evidence are shown to the user.
+6. **Approve, then package.** The skill never installs a draft or edits an existing skill without explicit approval. A skill to be shared is packed with `paketle.py` into a versioned zip.
 
-## Which coding agents does it support?
+## Install
 
-The skill folder uses the Agent Skills format, so any agent that can read `SKILL.md` and run shell commands can use the same folder. `kur.py` copies it into each tool's skills directory. The directories were checked against each tool's official skills documentation on 2026-12-09.
+Requires Python 3.9 or newer. No other packages.
+
+```bash
+git clone https://github.com/vandrak/skill-evrim-agent-skills
+cd skill-evrim-agent-skills
+python kur.py --hedef claude          # dry run: prints the plan, copies nothing
+python kur.py --hedef claude --yaz    # copies
+```
+
+Use `claude`, `codex`, `gemini`, `cursor`, `copilot`, `opencode` or `agents` for `--hedef`. Add `--kapsam proje --proje-dizin <dir>` to install into a project and `--baglan` for a symlink instead of a copy. If the target holds a different copy, `kur.py` leaves it alone; with `--uzerine` the old one moves next to it as `skill-evrim.bak-<time>`.
+
+Manual install works too. Copy `skills/skill-evrim` into the agent's skills folder:
+
+```bash
+cp -r skills/skill-evrim ~/.claude/skills/
+```
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse skills\skill-evrim "$HOME\.claude\skills\"
+```
+
+The repository is called `skill-evrim-agent-skills`; the skill and its folder are `skill-evrim`.
+
+## Quick start
+
+After installing, tell your agent one of:
+
+- "Turn this session into a skill."
+- "Turn this document into a skill."
+- "Make a skill from my notes."
+- "Check my skill before I publish it."
+- "Package my skill."
+
+You can run the scripts yourself:
+
+```bash
+python skills/skill-evrim/scripts/lint_skill.py my-draft --score
+python skills/skill-evrim/scripts/paketle.py my-draft --cikti dist
+```
+
+Exit codes: `0` clean, `1` findings, `2` read error.
+
+## Command reference
+
+### lint_skill.py
+
+```bash
+python skills/skill-evrim/scripts/lint_skill.py <SKILL.md or folder> [options]
+```
+
+| Option | Effect |
+|---|---|
+| `--score` | Prints the trigger score (0-100) of each `description`, with what is missing. |
+| `--min-score N` | Treats a score below N as a problem. |
+| `--strict` | Warnings fail the run too. |
+| `--format text\|json\|sarif` | Output format. SARIF 2.1.0 suits code-scanning viewers such as GitHub's. |
+| `--deny-file <file>` | One private term per line (names, hosts, project names). Keep the file out of git. Matched values are never printed. |
+| `--notes <folder>` | Also scan source notes for leaks (repeatable). |
+
+A folder holding several skills is scanned in one run.
+
+**Problems** (exit 1): missing frontmatter; a `name` with characters other than lowercase letters, digits and single hyphens, a leading or trailing hyphen, more than 64 characters, or a mismatch with the folder; an empty or over-1024-character `description`; an unquoted `: ` in `description`; angle brackets; `compatibility` over 500 characters; `metadata` that is not a map; a SKILL.md over 500 lines; secret patterns (private key, AWS key, GitHub token, API key, JWT, assigned password); personal folder paths, private IPs, e-mail addresses; your `--deny-file` terms.
+
+**Warnings** (`warn:`, failures with `--strict`): no trigger phrases, or triggers in one language only; tool-specific tool names or fixed paths such as `~/.claude`; frontmatter fields outside the specification; references to files that do not exist (Markdown links or `scripts/…`, `references/…`); references that leave the skill folder; a reference file that links on to another file; a body over about 5000 tokens; a `metadata.version` that is not a semantic version; `allowed-tools` written as a list.
+
+Every finding has a stable rule id (`name-format`, `ref-missing`, `leak-github-token` and so on). JSON and SARIF output carry the id, file and line.
+
+**The trigger score** rates the `description` as text an agent matches against: length, a "Triggers:" or "Use when" part, at least three concrete trigger phrases, a statement of what the skill does before the triggers, triggers in two languages, and the absence of vague words and first person. The score is a hint, not a rule; the criteria are plain in the code.
+
+### paketle.py
+
+```bash
+python skills/skill-evrim/scripts/paketle.py <skill folder> [--cikti dist] [--strict] [--deny-file file]
+python skills/skill-evrim/scripts/paketle.py --dogrula dist/skill-evrim-1.0.0.zip
+```
+
+`SKILL.md` needs `version: "1.2.3"` under `metadata:`. Packing stops if the lint is not clean or the version is not a semantic version. The result is `<name>-<version>.zip` with the skill folder as its only top-level directory. Files are sorted and carry a fixed timestamp, so the same input gives the same bytes and the same SHA-256. `__pycache__`, `.git`, `.pyc` files and symlinks stay out. `--dogrula` checks an existing archive: layout, `SKILL.md`, name-to-folder match and unsafe member names (`..`, absolute paths).
+
+### drift.py
+
+Compares an installed copy with its source and prints one of four classes:
+
+| Class | Meaning |
+|---|---|
+| `ayni` | Same as the source. |
+| `guvenli` | Equal to the base version, source is newer: safe to update. |
+| `yardimci` | Only helper files differ. |
+| `yerel-degisik` | Local edits: read the diff first. |
+
+```bash
+python skills/skill-evrim/scripts/drift.py ~/.claude/skills/skill-evrim skills/skill-evrim --taban-ref v1.0.0
+```
+
+`drift.py` only reads. Exit code 0 only for `ayni`. `--fark` prints a unified diff, `--json` machine-readable output.
+
+### vault_kanit.py
+
+```bash
+python skills/skill-evrim/scripts/vault_kanit.py kanit --kasa <vault> --tag alan/ffmpeg --min 3
+python skills/skill-evrim/scripts/vault_kanit.py kart --skill <draft> --kasa <vault> --kaynak C001,C002
+```
+
+`kanit` selects notes by their `tags` or `alan` property and prints a linked evidence list plus candidate groups. A group of three or more notes, or a note reused three or more times, is flagged. Secret-looking text is masked. `kart` writes a "Skill Kartı - name" note into the vault with the skill name, triggers and links to the source notes. The `## Notlar` section is yours.
+
+### kur.py
+
+`--hedef`, `--kapsam kullanici|proje`, `--proje-dizin`, `--baglan`, `--uzerine`, `--yaz`. Nothing is copied without `--yaz`.
+
+## Which agents does it support?
+
+The skill folder follows the Agent Skills format. Any agent that reads `SKILL.md` and can run a shell command can use it. Folders were checked against each tool's official skills documentation (OpenCode included, 2026-12-10). The installer was run on Windows; on other systems the paths follow the documentation and were not tried.
 
 | Tool | User folder | Project folder | Command |
 |---|---|---|---|
@@ -44,131 +158,41 @@ The skill folder uses the Agent Skills format, so any agent that can read `SKILL
 | Gemini CLI | `~/.gemini/skills` (or `~/.agents/skills`) | `.gemini/skills` (or `.agents/skills`) | `python kur.py --hedef gemini --yaz` |
 | Cursor | `~/.cursor/skills`, `~/.agents/skills` | `.cursor/skills`, `.agents/skills` | `python kur.py --hedef cursor --yaz` |
 | Copilot CLI | `~/.copilot/skills`, `~/.agents/skills` | `.github/skills`, `.claude/skills`, `.agents/skills` | `python kur.py --hedef copilot --yaz` |
-| OpenCode | not verified | `.opencode/skills` | `python kur.py --hedef opencode --kapsam proje --yaz` |
+| OpenCode | `~/.config/opencode/skills` (also reads `~/.claude/skills`, `~/.agents/skills`) | `.opencode/skills` (also `.claude/skills`, `.agents/skills`) | `python kur.py --hedef opencode --yaz` |
 | Shared standard | `~/.agents/skills` | `.agents/skills` | `python kur.py --hedef agents --yaz` |
 
-For any other agent that reads `AGENTS.md`, the `AGENTS.md` in this repository describes the same workflow in a tool-neutral way. (The `--hedef`, `--kapsam` and `--yaz` flags are Turkish words: target, scope, write.)
-
-## How do I install it?
-
-Requirements: Python 3.8 or newer. No other packages.
-
-```bash
-git clone https://github.com/vandrak/skill-evrim-agent-skills
-cd skill-evrim-agent-skills
-python kur.py --hedef claude          # dry run: prints the plan, copies nothing
-python kur.py --hedef claude --yaz    # copies the skill
-```
-
-Replace `claude` with `codex`, `gemini`, `cursor`, `copilot`, `opencode` or `agents`. Use `--kapsam proje --proje-dizin <dir>` to install into a project, and `--baglan` to create a symlink instead of a copy. If a different copy already exists at the target, `kur.py` will not overwrite it; with `--uzerine` it moves the old one next to it as `skill-evrim.bak-<time>`.
-
-You can also install by hand: copy `skills/skill-evrim` into your agent's skills directory.
-
-```bash
-cp -r skills/skill-evrim ~/.claude/skills/
-```
-
-Windows PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse skills\skill-evrim "$HOME\.claude\skills\"
-```
-
-Note: the GitHub repository is named `skill-evrim-agent-skills`; the skill itself and its folder stay `skill-evrim`.
-
-## Quick usage example
-
-After installing, tell your agent one of:
-
-- "Make a skill from this session."
-- "Turn this document into a skill."
-- "Turn these notes into a skill."
-- "Check my skill before publishing."
-
-The agent lists the evidence, writes the draft, runs `lint_skill.py` and presents the result for your approval. You can also run the check yourself:
-
-```bash
-python skills/skill-evrim/scripts/lint_skill.py my-draft-folder
-```
-
-Exit code: `0` clean, `1` findings, `2` read error.
-
-## How do I lint a skill before sharing it?
-
-`lint_skill.py` scans a `SKILL.md` file or a folder. These findings are errors (exit code 1):
-
-- broken frontmatter: missing `---` block, a `name` that is not lowercase-hyphen or differs from the folder name, a missing `description` or one over 1024 characters, an unquoted `description` containing `: `, angle brackets;
-- a `SKILL.md` over 500 lines;
-- secret patterns: private keys, AWS keys, GitHub tokens, API keys, JWTs, assigned password or token values;
-- personal home paths, private network IP addresses and e-mail addresses;
-- private terms you list with `--deny-file` (names, hosts, project names). The file takes one term per line; keep it out of the repository. Matched values are never printed.
-
-Warnings start with `warn:` and do not change the exit code unless you pass `--strict`. They cover cross-tool portability: tool-specific tool names (`Bash tool`, `mcp__…`), fixed `~/.claude` paths, frontmatter fields outside the Agent Skills spec, missing trigger phrases, one-language triggers, and references to `scripts/…` files that do not exist.
-
-```bash
-python skills/skill-evrim/scripts/lint_skill.py . --deny-file ~/private-terms.txt
-python skills/skill-evrim/scripts/lint_skill.py my-draft --notes notes-folder   # also scan source notes for leaks
-```
-
-## How do I check whether an installed skill has drifted?
-
-`drift.py` compares an installed copy with the source folder and prints one of four classes:
-
-| Class | Meaning |
-|---|---|
-| `ayni` | The installed copy is identical to the source. |
-| `guvenli` | The installed copy equals the base version and the source is newer: safe to update. |
-| `yardimci` | Only helper files differ. |
-| `yerel-degisik` | The installed copy has local edits: review the diff first. |
-
-```bash
-python skills/skill-evrim/scripts/drift.py ~/.claude/skills/skill-evrim skills/skill-evrim --taban-ref v1.0
-```
-
-`drift.py` is read-only. The exit code is 0 only for `ayni`. `--fark` prints a unified diff and `--json` gives machine-readable output.
-
-## Collecting evidence from an Obsidian vault
-
-A vault of Markdown notes with YAML properties can serve as skill evidence. `vault_kanit.py` has two commands:
-
-```bash
-python skills/skill-evrim/scripts/vault_kanit.py kanit --kasa <vault> --tag alan/ffmpeg --min 3
-python skills/skill-evrim/scripts/vault_kanit.py kart --skill <draft> --kasa <vault> --kaynak C001,C002
-```
-
-`kanit` selects notes by their `tags` or `alan` property and prints a linked evidence list plus candidate groups. A group is flagged as a candidate when it has three or more notes, or when one note was reused three or more times. Secret-looking text is masked. `kart` writes a "Skill Kartı - name" note into the vault with the skill name, its triggers and links to the source notes; the `## Notlar` section of that note is yours.
+If your tool reads `AGENTS.md`, the `AGENTS.md` in this repository describes the same workflow without naming any tool.
 
 ## Limitations
 
-- The checks are pattern-based. They do not detect a malicious instruction or malicious code.
-- It is not a full YAML parser; frontmatter is read line by line.
-- An `ok` result does not mean a skill is safe. Read a third-party skill's files before installing it.
-- The secret and personal-data patterns cover common forms; they are not guaranteed to find every private detail.
-- OpenCode's user-level folder could not be verified from official documentation, so only project scope is supported there.
-- Tested on Windows with Python 3.14. Not tested on macOS or Linux.
+- The checks are pattern based. They do not detect a malicious instruction or malicious code, and `ok` does not mean safe. Read a third-party skill before you install it.
+- There is no full YAML parser. Frontmatter supports plain fields, `>`/`|` blocks and a one-level `metadata` map; deeper nesting is ignored.
+- Secret and personal-data patterns cover common shapes. They cannot promise to find every secret.
+- Token counts are a rough estimate (characters divided by four).
+- The trigger score does not measure which skill an agent will actually pick. It shows whether the description is fit for matching.
+- Tested on Windows with Python 3.14. macOS, Linux and Python 3.9–3.13 were not tried.
 
 ## FAQ
 
 ### Does skill-evrim install skills on its own?
 
-No. It writes a draft and shows it with its evidence, then waits for explicit approval before installing it or changing an existing skill. `kur.py` is also a dry run by default and copies nothing without `--yaz`.
+No. It writes a draft and shows it with its evidence. Installing or changing a skill needs explicit approval. `kur.py` is a dry run by default.
 
-### Will it write a rule that has no source?
+### Does it write a rule without a source?
 
-No. Each rule gets a one-line source note. A rule without a source stays out of the draft.
+No. Each rule carries a one-line source.
 
-### What should I check before publishing my skill on GitHub?
+### What should I check before publishing a skill?
 
-Run `lint_skill.py` to check frontmatter, secret patterns, personal home paths, private IPs and e-mail addresses. Put your own names, hosts and project names in a `--deny-file` file and scan for them too. Then read the files yourself, since the tool is pattern-based.
+Run `lint_skill.py --score --strict`, search for your own names, hosts and project names with `--deny-file`, then read the files yourself. Pack the version you share with `paketle.py` and check it with `--dogrula`.
 
-### Which AI coding agents can I use it with?
+### Can I use it in CI?
 
-Any agent that reads `SKILL.md` and can run shell commands. `kur.py` knows the install paths for Claude Code, Codex CLI, Gemini CLI, Cursor, Copilot CLI, OpenCode and the shared `.agents/skills` directory.
+Yes. Upload the `--format sarif` output to a code-scanning view, or process `--format json` in your own script. Exit codes are fixed.
 
-### Does it need extra Python packages?
+### Does it need extra packages?
 
-No. The scripts use only the Python standard library; Python 3.8 or newer is enough.
+No. The scripts use only the Python standard library.
 
 ## Tests
 
@@ -176,8 +200,12 @@ No. The scripts use only the Python standard library; Python 3.8 or newer is eno
 python -X utf8 -m unittest discover -s tests
 ```
 
-25 tests passed on Python 3.14. Use `python3` if `python` is not available.
+45 tests pass on Python 3.14. Use `python3` if `python` is missing.
+
+## Author
+
+Built by [Süleyman Arif Gürü](https://www.sektorpostasi.com/yazarlar/suleyman-arif-guru/), a digital marketing and SEO specialist. He writes about Turkish SEO, AI search and measurement on [Sektör Postası](https://www.sektorpostasi.com/); more tools at [github.com/vandrak](https://github.com/vandrak).
 
 ## License
 
-[MIT](LICENSE)
+[MIT License](LICENSE)

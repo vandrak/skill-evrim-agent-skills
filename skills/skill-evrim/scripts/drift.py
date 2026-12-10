@@ -23,6 +23,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+__version__ = "1.0.0"
+
 TEXT = {".md", ".txt", ".py", ".js", ".ts", ".sh", ".ps1", ".json", ".jsonl", ".yaml", ".yml", ".toml", ".svg", ".html", ".css"}
 SKIP = {".git", "__pycache__", "node_modules"}
 
@@ -115,6 +117,7 @@ def main(argv=None):
     ap.add_argument("--taban-ref", help="git ref of the source repository to use as base version")
     ap.add_argument("--fark", action="store_true", help="print unified diff of changed files")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--version", action="version", version=__version__)
     a = ap.parse_args(argv)
     for p in (a.installed, a.source):
         if not Path(p).is_dir():

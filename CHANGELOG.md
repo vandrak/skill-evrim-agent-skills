@@ -7,14 +7,14 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ### Eklendi / Added
 
-- lint_skill.py: 6 g??venlik kural?? (sec-bidi-unicode, sec-prompt-injection, sec-pipe-to-shell, sec-encoded-exec, sec-exfil-env, sec-hidden-html). / Six security lint rules covering hidden unicode, prompt injection, shell pipe, encoded exec, secret/env exfiltration and hidden HTML comments.
-- lint_skill.py: 	rigger-collision uyar??s??; iki skill'in tetik ifadeleri ??ak??????rsa (ortak ifade ya da Jaccard >= 0.6) uyar?? verir. / 	rigger-collision warning when two skills share trigger phrases (common phrase or Jaccard >= 0.6).
-- lint_skill.py --eval <cases.json>: ??evrimd?????? prompt-e??le??tirme de??erlendirmesi ([{"prompt":..., "expect":...}]); --min-eval N (varsay??lan 80) e??ik alt??nda ba??ar??s??z sayar. / Offline prompt-matching eval with --eval and --min-eval threshold (default 80).
+- `lint_skill.py`: 6 güvenlik kuralı (`sec-bidi-unicode`, `sec-prompt-injection`, `sec-pipe-to-shell`, `sec-encoded-exec`, `sec-exfil-env`, `sec-hidden-html`). / Six security lint rules covering hidden unicode, prompt injection, shell pipe, encoded exec, secret/env exfiltration and hidden HTML comments.
+- `lint_skill.py`: `trigger-collision` uyarısı; iki skill'in tetik ifadeleri çakışırsa (ortak ifade ya da Jaccard >= 0.6) uyarı verir. / `trigger-collision` warning when two skills share trigger phrases (common phrase or Jaccard >= 0.6).
+- `lint_skill.py --eval <cases.json>`: çevrimdışı prompt-eşleştirme değerlendirmesi (`[{"prompt":..., "expect":...}]`); `--min-eval N` (varsayılan 80) eşik altında başarısız sayar. / Offline prompt-matching eval with `--eval` and `--min-eval` threshold (default 80).
 
-### De??i??ti / Changed
+### Değişti / Changed
 
-- lint_skill.py ve SKILL.md s??r??m?? 1.1.0.
-- 53/53 test ge??iyor. / 53/53 tests pass.
+- `lint_skill.py` ve `SKILL.md` sürümü `1.1.0`.
+- 53/53 test geçiyor. / 53/53 tests pass.
 
 ## [1.0.0] - 2026-12-10
 

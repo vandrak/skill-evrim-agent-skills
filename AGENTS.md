@@ -26,7 +26,7 @@ This repository holds one Agent Skills folder (skills/skill-evrim) and Python st
 | sec-exfil-env | Exfiltration of secrets/env/SSH/AWS material |
 | sec-hidden-html | HTML comment hiding suspicious instruction-like content |
 
-	rigger-collision warns when two skills share trigger phrases (common phrase or Jaccard >= 0.6). --eval <cases.json> runs offline prompt-to-skill matching; --min-eval N (default 80) fails below threshold.
+`trigger-collision` warns when two skills share trigger phrases (common phrase or Jaccard >= 0.6). `--eval <cases.json>` runs offline prompt-to-skill matching; `--min-eval N` (default 80) fails below threshold.
 
 ## Rules
 

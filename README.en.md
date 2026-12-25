@@ -114,12 +114,12 @@ ame with characters other than lowercase letters, digits and single hyphens, a l
 | sec-exfil-env | Exfiltration of secrets/env/SSH/AWS material |
 | sec-hidden-html | HTML comment hiding suspicious instruction-like content |
 
-	rigger-collision warning: fires when two skills share trigger phrases (common phrase or Jaccard >= 0.6). --eval mode: runs offline prompt-to-skill matching.
+`trigger-collision` warning: fires when two skills share trigger phrases (common phrase or Jaccard >= 0.6). `--eval` mode: runs offline prompt-to-skill matching.
 
-`ash
+```bash
 python skills/skill-evrim/scripts/lint_skill.py skills/ --score --strict
 python skills/skill-evrim/scripts/lint_skill.py skills/ --eval tests/eval-cases.json --min-eval 80
-`
+```
 
 **Warnings** (`warn:`, failures with `--strict`): no trigger phrases, or triggers in one language only; tool-specific tool names or fixed paths such as `~/.claude`; frontmatter fields outside the specification; references to files that do not exist (Markdown links or `scripts/…`, `references/…`); references that leave the skill folder; a reference file that links on to another file; a body over about 5000 tokens; a `metadata.version` that is not a semantic version; `allowed-tools` written as a list.
 

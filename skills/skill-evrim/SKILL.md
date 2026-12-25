@@ -1,10 +1,10 @@
 ---
 name: skill-evrim
-description: "Turns real session corrections, repeated workflows, error-memory records, notes from a notes vault or technical documents into a small, evidence-based skill draft, then checks it against the Agent Skills specification, for secrets, personal data and portability, scores its trigger text, packs it as a versioned zip and checks an installed copy for drift. Triggers: make this a skill, learn from this session, turn this document into a skill, turn these notes into a skill, check my skill before publishing, package my skill, has my installed skill drifted, bunu skill yap, tekrarlayan işten skill çıkar, notlardan skill çıkar, skill'i yayınlamadan denetle, skill'i paketle."
+description: "Turns real session corrections, repeated workflows, error-memory records, notes from a notes vault or technical documents into a small, evidence-based skill draft, then checks it against the Agent Skills specification, for secrets, personal data, prompt-injection/supply-chain risks and portability, scores its trigger text, checks trigger collisions, runs offline evals, packs it as a versioned zip and checks an installed copy for drift. Triggers: make this a skill, learn from this session, turn this document into a skill, turn these notes into a skill, check my skill before publishing, package my skill, has my installed skill drifted, check trigger collisions, run skill eval, bunu skill yap, tekrarlayan i?ten skill ??kar, notlardan skill ??kar, skill'i yay??nlamadan denetle, skill'i paketle, tetik ?ak??mas? kontrol et, eval ?al??t?r."
 license: MIT
 compatibility: Helper scripts need Python 3.9 or newer and nothing else.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Skill evolution
@@ -43,7 +43,7 @@ Optional card for a notes vault: `python VAULT kart --skill <draft folder> --kas
 
 ## 5. Gate
 
-1. `python LINT <draft folder> --score`. Add `--deny-file <file>` with private names, hosts and project names when the skill will be shared. Add `--notes <vault folder>` to scan the source notes for leaks too. Problems fail the run. `warn:` lines are portability, trigger and file-reference advice; `--strict` turns them into failures. `--score` rates the description as a trigger text (0-100) and says what is missing; aim for 70 or more. `--format sarif` or `--format json` gives CI output.
+1. `python LINT <draft folder> --score`. Add `--deny-file <file>` with private names, hosts and project names when the skill will be shared. Add `--notes <vault folder>` to scan the source notes for leaks too. Problems fail the run. `warn:` lines are portability, trigger and file-reference advice; `--strict` turns them into failures. `--score` rates the description as a trigger text (0-100) and says what is missing; aim for 70 or more. `--format sarif` or `--format json` gives CI output. Security rules (errors): `sec-bidi-unicode`, `sec-prompt-injection`, `sec-pipe-to-shell`, `sec-encoded-exec`, `sec-exfil-env`, `sec-hidden-html`. `trigger-collision` warns when two skills share trigger phrases (Jaccard >= 0.6 or a common phrase). `--eval <cases.json>` runs offline prompt-to-skill matching (`[{"prompt":"...","expect":"skill-name"}]`); `--min-eval N` (default 80 when `--eval` is used) fails below the threshold.
 2. Skill from a third party: read every file before running anything. Also run a skill security scanner if one is installed.
 3. Show the draft and its evidence. Do not install it or edit an existing skill without explicit approval.
 

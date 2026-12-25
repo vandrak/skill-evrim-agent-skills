@@ -14,7 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 TEXT_SUFFIXES = {".md", ".txt", ".py", ".js", ".ts", ".sh", ".ps1", ".json", ".jsonl", ".yaml", ".yml", ".toml", ".svg"}
 NOTE_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".canvas", ".base"}

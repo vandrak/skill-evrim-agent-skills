@@ -2,7 +2,9 @@
 
 # skill-evrim: kanıttan agent skill taslağı çıkarır, yayımlamadan önce denetler ve paketler
 
-[English](README.en.md) | **Türkçe** · Sürüm 1.0.0 · [Değişiklik günlüğü](CHANGELOG.md)
+[English](README.en.md) | **T?rk?e** ? S?r?m 1.1.0 ? [De?i?iklik g?nl???](CHANGELOG.md)
+
+![Python stdlib](https://img.shields.io/badge/python-3.9%2B%20stdlib-3776AB) ![Security rules](https://img.shields.io/badge/security%20rules-6-D97706) [![Release](https://img.shields.io/github/v/release/vandrak/skill-evrim-agent-skills)](https://github.com/vandrak/skill-evrim-agent-skills/releases) ![License](https://img.shields.io/badge/license-MIT-green)
 
 **skill-evrim**, gerçek düzeltmelerden, tekrarlayan işlerden, hata hafızası kayıtlarından, Obsidian benzeri not kasalarından ve teknik belgelerden kısa, kaynaklı bir `SKILL.md` taslağı çıkaran bir agent skill'idir. Yanında Python standart kütüphanesiyle yazılmış dört betik gelir: taslağı [Agent Skills belirtimine](https://agentskills.io/specification), sır ve kişisel veri kalıplarına, araç uyumuna ve dosya başvurularına göre denetleyen `lint_skill.py`; skill'i sürümlü bir zip'e paketleyen `paketle.py`; kurulu kopyanın kaynaktan ayrılıp ayrılmadığına bakan `drift.py`; not kasasından kanıt listesi çıkaran `vault_kanit.py`.
 
@@ -85,6 +87,8 @@ python skills/skill-evrim/scripts/paketle.py taslak-klasoru --cikti dist
 
 ### lint_skill.py
 
+![G?venlik denetimi](docs/img/security-lint.svg)
+
 ```bash
 python skills/skill-evrim/scripts/lint_skill.py <SKILL.md ya da klasör> [seçenekler]
 ```
@@ -100,7 +104,26 @@ python skills/skill-evrim/scripts/lint_skill.py <SKILL.md ya da klasör> [seçen
 
 Klasör içinde birden çok skill varsa hepsi tek çalıştırmada taranır.
 
-**Hata sayılan bulgular** (çıkış kodu 1): eksik frontmatter; küçük harf, rakam ve tek tire dışında karakter taşıyan, tireyle başlayan ya da biten, 64 karakteri aşan ya da klasör adından farklı `name`; boş ya da 1024 karakteri aşan `description`; tırnaksız `: ` içeren `description`; açı parantezi; 500 karakteri aşan `compatibility`; harita olmayan `metadata`; 500 satırı aşan SKILL.md; sır kalıpları (özel anahtar, AWS anahtarı, GitHub belirteci, API anahtarı, JWT, atanmış parola); kişisel klasör yolu, özel ağ IP'si, e-posta adresi; `--deny-file` terimleri.
+**Hata say?lan bulgular** (??k?? kodu 1): eksik frontmatter; k???k harf, rakam ve tek tire d???nda karakter ta??yan, tireyle ba?layan ya da biten, 64 karakteri a?an ya da klas?r ad?ndan farkl? 
+ame; bo? ya da 1024 karakteri a?an description; t?rnaks?z :  i?eren description; a?? parantezi; 500 karakteri a?an compatibility; harita olmayan metadata; 500 sat?r? a?an SKILL.md; s?r kal?plar? (?zel anahtar, AWS anahtar?, GitHub belirteci, API anahtar?, JWT, atanm?? parola); ki?isel klas?r yolu, ?zel a? IP'si, e-posta adresi; --deny-file terimleri; g?venlik kurallar? (sec-bidi-unicode, sec-prompt-injection, sec-pipe-to-shell, sec-encoded-exec, sec-exfil-env, sec-hidden-html).
+
+**G?venlik kurallar? (6):**
+
+| Kural | Ne yakalar |
+|---|---|
+| sec-bidi-unicode | Gizli bidi / s?f?r geni?lik Unicode karakteri (talimat gizleme) |
+| sec-prompt-injection | Talimat? ge?ersiz k?lma / prompt injection metni |
+| sec-pipe-to-shell | ?ndirmeyi do?rudan shell/yorumlay?c?ya borulama (RCE riski) |
+| sec-encoded-exec | Kodlanm?? y?k ?al??t?rma (base64 / encoded command) |
+| sec-exfil-env | Gizli bilgi / env / SSH / AWS verisini d??ar? s?zd?rma giri?imi |
+| sec-hidden-html | HTML yorumu i?inde ??pheli talimat benzeri i?erik |
+
+	rigger-collision uyar?s?: iki skill'in tetik ifadeleri ?rt???yorsa (ortak ifade veya Jaccard >= 0.6) uyar? verir. --eval modu: ?evrimd??? prompt-e?le?tirme denemesi ?al??t?r?r.
+
+`ash
+python skills/skill-evrim/scripts/lint_skill.py skills/ --score --strict
+python skills/skill-evrim/scripts/lint_skill.py skills/ --eval tests/eval-cases.json --min-eval 80
+`
 
 **Uyarılar** (`warn:`, `--strict` ile hata): tetik ifadesi eksikliği ve tek dilli tetik; araca özgü araç adı ya da sabit `~/.claude` gibi yol; belirtim dışı frontmatter alanı; var olmayan dosya başvurusu (Markdown bağlantısı ya da `scripts/…`, `references/…`); skill klasörünün dışına çıkan başvuru; `references/` içinde bir dosyadan başka bir dosyaya zincirleme başvuru; yaklaşık 5000 token'ı aşan gövde; anlamsal sürüm olmayan `metadata.version`; liste olarak yazılmış `allowed-tools`.
 

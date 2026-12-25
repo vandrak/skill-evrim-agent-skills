@@ -3,6 +3,19 @@
 Biçim [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) düzenine, sürümleme [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallarına uyar.
 The format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [1.1.0] - 2026-12-25
+
+### Eklendi / Added
+
+- lint_skill.py: 6 g??venlik kural?? (sec-bidi-unicode, sec-prompt-injection, sec-pipe-to-shell, sec-encoded-exec, sec-exfil-env, sec-hidden-html). / Six security lint rules covering hidden unicode, prompt injection, shell pipe, encoded exec, secret/env exfiltration and hidden HTML comments.
+- lint_skill.py: 	rigger-collision uyar??s??; iki skill'in tetik ifadeleri ??ak??????rsa (ortak ifade ya da Jaccard >= 0.6) uyar?? verir. / 	rigger-collision warning when two skills share trigger phrases (common phrase or Jaccard >= 0.6).
+- lint_skill.py --eval <cases.json>: ??evrimd?????? prompt-e??le??tirme de??erlendirmesi ([{"prompt":..., "expect":...}]); --min-eval N (varsay??lan 80) e??ik alt??nda ba??ar??s??z sayar. / Offline prompt-matching eval with --eval and --min-eval threshold (default 80).
+
+### De??i??ti / Changed
+
+- lint_skill.py ve SKILL.md s??r??m?? 1.1.0.
+- 53/53 test ge??iyor. / 53/53 tests pass.
+
 ## [1.0.0] - 2026-12-10
 
 İlk açık sürüm. / First public release.
@@ -29,4 +42,5 @@ The format follows Keep a Changelog; versions follow Semantic Versioning.
 
 - `lint_skill.py`, `drift.py`, `vault_kanit.py`, `kur.py`; Claude Code, Codex CLI, Gemini CLI, Cursor, Copilot CLI, OpenCode ve `.agents/skills` için kurulum. / The linter, drift check, vault evidence tool and installer for the agent tools above.
 
+[1.1.0]: https://github.com/vandrak/skill-evrim-agent-skills/releases/tag/v1.1.0
 [1.0.0]: https://github.com/vandrak/skill-evrim-agent-skills/releases/tag/v1.0.0

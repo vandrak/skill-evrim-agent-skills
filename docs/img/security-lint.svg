@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-label="skill-evrim security lint flow">
+  <defs>
+    <style>
+      :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --accent:#d97706; --accent2:#0f766e; --ok:#166534; --warn:#92400e; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg:#0b1220; --card:#111827; --ink:#e5eefb; --muted:#9fb0c9; --line:#334155; --accent:#f59e0b; --accent2:#2dd4bf; --ok:#4ade80; --warn:#fbbf24; }
+      }
+      .t{font:600 15px ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; fill:var(--ink);}
+      .s{font:400 12px ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; fill:var(--muted);}
+      .m{font:500 11px ui-monospace,SFMono-Regular,Consolas,monospace; fill:var(--ink);}
+      .box{fill:var(--card); stroke:var(--line); stroke-width:1.2; rx:10; ry:10;}
+      .pill{fill:var(--card); stroke:var(--accent); stroke-width:1.2; rx:8; ry:8;}
+      .arrow{stroke:var(--muted); stroke-width:1.4; fill:none; marker-end:url(#ah);}
+    </style>
+    <marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="16" fill="var(--bg)"/>
+  <text x="32" y="38" class="t" font-size="20">skill-evrim lint ? v1.1.0 security flow</text>
+  <text x="32" y="60" class="s">Draft SKILL.md / scripts ? deterministic checks ? CI-ready verdict (text ? JSON ? SARIF)</text>
+
+  <!-- input -->
+  <rect x="32" y="95" width="170" height="86" class="box"/>
+  <text x="52" y="125" class="t">Input</text>
+  <text x="52" y="147" class="m">SKILL.md</text>
+  <text x="52" y="166" class="m">scripts/*</text>
+
+  <path d="M202,138 L250,138" class="arrow"/>
+
+  <!-- 6 security rules -->
+  <rect x="250" y="82" width="420" height="210" class="box" stroke="var(--accent)"/>
+  <text x="270" y="108" class="t" fill="var(--accent)">6 security rules (error)</text>
+
+  <rect x="270" y="122" width="185" height="44" class="pill"/>
+  <text x="282" y="141" class="m">sec-bidi-unicode</text>
+  <text x="282" y="157" class="s">hidden bidi/zero-width</text>
+
+  <rect x="465" y="122" width="185" height="44" class="pill"/>
+  <text x="477" y="141" class="m">sec-prompt-injection</text>
+  <text x="477" y="157" class="s">override / exfil instruction</text>
+
+  <rect x="270" y="176" width="185" height="44" class="pill"/>
+  <text x="282" y="195" class="m">sec-pipe-to-shell</text>
+  <text x="282" y="211" class="s">curl|wget ? shell RCE</text>
+
+  <rect x="465" y="176" width="185" height="44" class="pill"/>
+  <text x="477" y="195" class="m">sec-encoded-exec</text>
+  <text x="477" y="211" class="s">base64 / encoded command</text>
+
+  <rect x="270" y="230" width="185" height="44" class="pill"/>
+  <text x="282" y="249" class="m">sec-exfil-env</text>
+  <text x="282" y="265" class="s">.ssh / .env / AWS leak</text>
+
+  <rect x="465" y="230" width="185" height="44" class="pill"/>
+  <text x="477" y="249" class="m">sec-hidden-html</text>
+  <text x="477" y="265" class="s">suspicious HTML comment</text>
+
+  <path d="M670,187 L718,187" class="arrow"/>
+
+  <!-- output -->
+  <rect x="718" y="95" width="210" height="86" class="box"/>
+  <text x="738" y="125" class="t">Verdict</text>
+  <text x="738" y="147" class="s">exit 0 clean / 1 findings</text>
+  <text x="738" y="166" class="m">text | json | sarif</text>
+
+  <!-- extra checks -->
+  <rect x="250" y="320" width="200" height="70" class="box" stroke="var(--accent2)"/>
+  <text x="270" y="346" class="t" fill="var(--accent2)">trigger-collision</text>
+  <text x="270" y="366" class="s">warn on overlapping triggers</text>
+  <text x="270" y="382" class="s">common phrase or Jaccard ? 0.6</text>
+
+  <rect x="470" y="320" width="200" height="70" class="box" stroke="var(--accent2)"/>
+  <text x="490" y="346" class="t" fill="var(--accent2)">--eval</text>
+  <text x="490" y="366" class="s">offline prompt ? skill match</text>
+  <text x="490" y="382" class="s">--min-eval N (default 80)</text>
+
+  <path d="M350,292 L350,320" class="arrow"/>
+  <path d="M570,292 L570,320" class="arrow"/>
+  <path d="M670,355 L718,355 L718,181" class="arrow"/>
+
+  <text x="32" y="400" class="s">Deterministic, stdlib-only checks. Pattern match is a gate, not a safety proof.</text>
+</svg>

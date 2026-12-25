@@ -100,7 +100,26 @@ python skills/skill-evrim/scripts/lint_skill.py <SKILL.md or folder> [options]
 
 A folder holding several skills is scanned in one run.
 
-**Problems** (exit 1): missing frontmatter; a `name` with characters other than lowercase letters, digits and single hyphens, a leading or trailing hyphen, more than 64 characters, or a mismatch with the folder; an empty or over-1024-character `description`; an unquoted `: ` in `description`; angle brackets; `compatibility` over 500 characters; `metadata` that is not a map; a SKILL.md over 500 lines; secret patterns (private key, AWS key, GitHub token, API key, JWT, assigned password); personal folder paths, private IPs, e-mail addresses; your `--deny-file` terms.
+**Problems** (exit 1): missing frontmatter; a 
+ame with characters other than lowercase letters, digits and single hyphens, a leading or trailing hyphen, more than 64 characters, or a mismatch with the folder; an empty or over-1024-character description; an unquoted :  in description; angle brackets; compatibility over 500 characters; metadata that is not a map; a SKILL.md over 500 lines; secret patterns (private key, AWS key, GitHub token, API key, JWT, assigned password); personal folder paths, private IPs, e-mail addresses; your --deny-file terms; security rules (sec-bidi-unicode, sec-prompt-injection, sec-pipe-to-shell, sec-encoded-exec, sec-exfil-env, sec-hidden-html).
+
+**Security rules (6):**
+
+| Rule | What it catches |
+|---|---|
+| sec-bidi-unicode | Hidden bidi / zero-width Unicode character (instruction hiding) |
+| sec-prompt-injection | Prompt injection / instruction override text |
+| sec-pipe-to-shell | Download piped directly to a shell/interpreter (RCE risk) |
+| sec-encoded-exec | Encoded payload execution (base64 / encoded command) |
+| sec-exfil-env | Exfiltration of secrets/env/SSH/AWS material |
+| sec-hidden-html | HTML comment hiding suspicious instruction-like content |
+
+	rigger-collision warning: fires when two skills share trigger phrases (common phrase or Jaccard >= 0.6). --eval mode: runs offline prompt-to-skill matching.
+
+`ash
+python skills/skill-evrim/scripts/lint_skill.py skills/ --score --strict
+python skills/skill-evrim/scripts/lint_skill.py skills/ --eval tests/eval-cases.json --min-eval 80
+`
 
 **Warnings** (`warn:`, failures with `--strict`): no trigger phrases, or triggers in one language only; tool-specific tool names or fixed paths such as `~/.claude`; frontmatter fields outside the specification; references to files that do not exist (Markdown links or `scripts/…`, `references/…`); references that leave the skill folder; a reference file that links on to another file; a body over about 5000 tokens; a `metadata.version` that is not a semantic version; `allowed-tools` written as a list.
 

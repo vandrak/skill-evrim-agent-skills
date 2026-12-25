@@ -148,7 +148,7 @@ class FormatTest(Base):
 
     def test_many_skills_in_one_folder(self):
         root = self.tmp()
-        self.skill(root=root, name="alpha")
+        self.skill(root=root, name="alpha", front='name: alpha\ndescription: "Reads CSV files and prints columns. Triggers: read csv, csv oku, bunu goster."\n')
         self.skill(root=root, name="beta", front=f"name: wrong\ndescription: {GOOD}\n")
         code, out = self.run_lint(root, "--format", "json")
         data = json.loads(out)

@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -205,5 +207,96 @@ class KurTest(Base):
         self.assertTrue((home / ".config/opencode/skills/skill-evrim/SKILL.md").is_file())
 
 
+
+class TriggerCollisionAndEvalTest(Base):
+    def test_trigger_collision_warning(self):
+        root = self.tmp()
+        self.skill(
+            root=root, name="alpha",
+            description='"Summarize reports into a short brief. Triggers: summarize the report, rapor ozeti cikar, write a summary."'
+        )
+        self.skill(
+            root=root, name="beta",
+            description='"Summarize reports into a short brief. Triggers: summarize the report, rapor ozeti cikar, make a summary."'
+        )
+        problems, warnings = lint_all(root)
+        joined = " ".join(warnings)
+        self.assertIn("trigger-collision", joined)
+        self.assertIn("alpha", joined)
+        self.assertIn("beta", joined)
+        # no collision when triggers are clearly different
+        root2 = self.tmp()
+        self.skill(
+            root=root2, name="pdf-reader",
+            description='"Reads PDF files and extracts tables. Triggers: extract pdf table, pdf tablo cikar, read pdf."'
+        )
+        self.skill(
+            root=root2, name="git-helper",
+            description='"Helps with git branch workflows. Triggers: create git branch, dal olustur, git workflow."'
+        )
+        _, w2 = lint_all(root2)
+        self.assertNotIn("trigger-collision", " ".join(w2))
+
+    def test_eval_offline_six_cases(self):
+        root = self.tmp()
+        self.skill(
+            root=root, name="pdf-table",
+            description='"Extracts tables from PDF files. Triggers: extract pdf table, pdf tablo cikar, read pdf tables."'
+        )
+        self.skill(
+            root=root, name="git-branch",
+            description='"Manages git branches safely. Triggers: create git branch, dal olustur, git branch workflow."'
+        )
+        self.skill(
+            root=root, name="video-cut",
+            description='"Cuts silence from videos with ffmpeg. Triggers: cut silence video, sessizlik kes, ffmpeg trim."'
+        )
+        cases = [
+            {"prompt": "extract table from this pdf", "expect": "pdf-table"},
+            {"prompt": "pdf tablo cikar lutfen", "expect": "pdf-table"},
+            {"prompt": "create a git branch for this fix", "expect": "git-branch"},
+            {"prompt": "yeni dal olustur", "expect": "git-branch"},
+            {"prompt": "cut silence from my video", "expect": "video-cut"},
+            {"prompt": "ffmpeg ile sessizlik kes", "expect": "video-cut"},
+        ]
+        cases_path = root / "cases.json"
+        cases_path.write_text(json.dumps(cases, ensure_ascii=False), encoding="utf-8")
+
+        # text report
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = lint_main([str(root), "--eval", str(cases_path), "--min-eval", "80"])
+        out = buf.getvalue()
+        self.assertEqual(code, 0, out)
+        self.assertIn("eval:", out)
+        self.assertIn("6/6", out)
+        self.assertIn("100.0%", out)
+        self.assertIn("[PASS]", out)
+
+        # json output includes eval
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = lint_main([str(root), "--eval", str(cases_path), "--min-eval", "80", "--format", "json"])
+        data = json.loads(buf.getvalue())
+        self.assertEqual(code, 0)
+        self.assertIn("eval", data)
+        self.assertEqual(data["eval"]["total"], 6)
+        self.assertEqual(data["eval"]["correct"], 6)
+        self.assertTrue(data["eval"]["passed"])
+
+        # threshold failure
+        bad_cases = [{"prompt": "cut silence from video", "expect": "pdf-table"}] * 6
+        bad_path = root / "bad.json"
+        bad_path.write_text(json.dumps(bad_cases), encoding="utf-8")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = lint_main([str(root), "--eval", str(bad_path), "--min-eval", "80"])
+        out = buf.getvalue()
+        self.assertEqual(code, 1)
+        self.assertIn("eval:", out)
+        self.assertIn("0/6", out)
+
+
 if __name__ == "__main__":
     unittest.main()
+
